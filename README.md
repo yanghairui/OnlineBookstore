@@ -14,7 +14,46 @@
 **开发工具：** Visual Studio Code  
 **运行环境：** Windows
 
-## 二、主要功能
+
+## 二、项目运行截图
+
+以下为拾光书屋系统的实际运行界面。
+
+### 1. 网站首页
+
+![网站首页](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/bdc2cea9-e8ee-483d-b130-7eae08900b6b" />
+)
+
+### 2. 图书详情
+
+![图书详情](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/346e0718-1235-42f6-b5cf-a22abab91664" />
+)
+
+### 3. 购物车
+
+![购物车](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/2292658c-0ce2-4c00-b6de-bf27b1b34d89" />
+)
+
+### 4. 我的订单
+
+![我的订单](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/8f12634c-cbcc-4a8e-880b-a299f7c05433" />
+)
+
+### 5. 模拟支付
+
+![模拟支付](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/f5c13667-f2f7-4a09-aab5-dd64a83b44d8" />
+)
+
+### 6. 图书评价
+
+![图书评价](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/3294d393-46a4-4c86-b102-1bb8ce4f0877" />
+)
+
+### 7. Django Admin 后台
+
+![后台管理]()
+
+## 三、主要功能
 
 ### 1. 图书管理
 - 图书列表展示与分类浏览
@@ -198,7 +237,7 @@ http://127.0.0.1:8000/admin/
 - 数据库统计为当前演示数据库的实际记录数，后续操作可能改变数量。
 - 模拟支付不涉及真实资金交易。
 
-admin 123456; ohters: 1q2w#E$R
+测试账号和密码：admin 123456; ohters: 1q2w#E$R
 
 项目另提供模拟订单数据生成脚本 `generate_demo_orders.py`。
 
