@@ -6,6 +6,29 @@
 
 ## 一、项目简介
 
+## 目录
+
+- [一、项目简介](#一项目简介)
+- [二、项目运行截图](#二项目运行截图)
+- [三、主要功能](#三主要功能)
+  - [1. 图书管理](#1-图书管理)
+  - [2. 用户系统](#2-用户系统)
+  - [3. 购物车](#3-购物车)
+  - [4. 订单管理](#4-订单管理)
+  - [5. 模拟支付](#5-模拟支付)
+  - [6. 图书评价](#6-图书评价)
+  - [7. 物流与站内消息](#7-物流与站内消息)
+  - [8. 后台管理与数据分析](#8-后台管理与数据分析)
+- [四、技术栈](#四技术栈)
+- [五、开发环境准备与软件安装](#五开发环境准备与软件安装)
+- [六、项目运行环境](#六项目运行环境)
+- [七、本地环境配置](#七本地环境配置)
+- [八、演示数据库说明](#八演示数据库说明)
+- [九、项目目录结构](#九项目目录结构)
+- [十、模拟数据生成](#十模拟数据生成)
+- [十一、项目说明](#十一项目说明)
+- [十二、后续改进方向](#十二后续改进方向)
+
 **项目名称：** 拾光书屋  
 **项目类型：** 在线图书商城  
 **开发框架：** Django  
@@ -21,37 +44,32 @@
 
 ### 1. 网站首页
 
-![网站首页](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/bdc2cea9-e8ee-483d-b130-7eae08900b6b" />
-)
+<img width="100%" alt="拾光书屋首页" src="https://github.com/user-attachments/assets/bdc2cea9-e8ee-483d-b130-7eae08900b6b" />
 
 ### 2. 图书详情
 
-![图书详情](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/346e0718-1235-42f6-b5cf-a22abab91664" />
-)
+<img width="100%" alt="图书详情" src="https://github.com/user-attachments/assets/346e0718-1235-42f6-b5cf-a22abab91664" />
 
 ### 3. 购物车
 
-![购物车](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/2292658c-0ce2-4c00-b6de-bf27b1b34d89" />
-)
+<img width="100%" alt="购物车" src="https://github.com/user-attachments/assets/2292658c-0ce2-4c00-b6de-bf27b1b34d89" />
 
 ### 4. 我的订单
 
-![我的订单](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/8f12634c-cbcc-4a8e-880b-a299f7c05433" />
-)
+<img width="100%" alt="我的订单" src="https://github.com/user-attachments/assets/8f12634c-cbcc-4a8e-880b-a299f7c05433" />
 
 ### 5. 模拟支付
 
-![模拟支付](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/f5c13667-f2f7-4a09-aab5-dd64a83b44d8" />
-)
+<img width="100%" alt="模拟支付" src="https://github.com/user-attachments/assets/f5c13667-f2f7-4a09-aab5-dd64a83b44d8" />
 
 ### 6. 图书评价
 
-![图书评价](<img width="1278" height="1312" alt="image" src="https://github.com/user-attachments/assets/3294d393-46a4-4c86-b102-1bb8ce4f0877" />
-)
+<img width="100%" alt="图书评价" src="https://github.com/user-attachments/assets/3294d393-46a4-4c86-b102-1bb8ce4f0877" />
 
 ### 7. Django Admin 后台
 
-![后台管理]()
+<img width="100%" alt="Django Admin 后台" src="https://github.com/user-attachments/assets/ee466950-3620-4c28-9d50-f7f24444e02a" />
+
 
 ## 三、主要功能
 
@@ -109,7 +127,7 @@
 - 图书销量排行榜
 - 未付款订单清理
 
-## 三、技术栈
+## 四、技术栈
 
 | 技术 | 用途 |
 |---|---|
@@ -122,7 +140,64 @@
 | Django Admin | 后台管理 |
 | VS Code | 开发工具 |
 
-## 四、运行环境
+## 五、开发环境准备与软件安装
+
+如果需要从零开始运行本项目，请先准备以下软件和开发环境。
+
+### 1. 必需软件
+
+| 软件 | 用途 | 下载地址 |
+|---|---|---|
+| Python 3.13 | Python 开发与运行环境 | https://www.python.org/downloads/ |
+| Visual Studio Code | 代码编辑与项目开发 | https://code.visualstudio.com/ |
+| Web 浏览器 | 访问和使用网上书店 | https://www.google.com/chrome/ |
+
+### 2. 推荐安装的 VS Code 扩展
+
+在 VS Code 扩展市场搜索并安装：
+
+- Python（Microsoft）：Python 语言支持。
+- Pylance（Microsoft）：Python 代码补全与语法分析。
+
+### 3. Python 环境检查
+
+安装 Python 后，打开 CMD 或 PowerShell，执行：
+
+```powershell
+python --version
+```
+
+检查 pip 是否正常：
+
+```powershell
+python -m pip --version
+```
+
+如果能够正常显示版本信息，说明 Python 环境已准备完成。
+
+### 4. 数据库说明
+
+本项目使用 SQLite 数据库。
+
+SQLite 已包含在 Python 标准库支持范围内，无需单独安装数据库服务器。
+
+项目提供演示数据库文件 `db.sqlite3`，下载项目后可以直接使用。
+
+### 5. 项目依赖
+
+项目使用 Django 框架及相关 Python 依赖包。
+
+所有依赖均记录在 `requirements.txt` 文件中，可以通过以下命令一次性安装：
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 6. 运行方式
+
+完成软件安装和项目依赖配置后，即可按照下一章节的本地环境配置步骤创建虚拟环境、安装依赖并启动 Django 项目。
+
+## 六、运行环境
 
 项目开发环境：
 
@@ -132,7 +207,7 @@
 - SQLite
 - Visual Studio Code
 
-## 五、本地环境配置
+## 七、本地环境配置
 
 ### 1. 获取项目
 
@@ -200,7 +275,7 @@ http://127.0.0.1:8000/
 http://127.0.0.1:8000/admin/
 ```
 
-## 六、演示数据库说明
+## 八、演示数据库说明
 
 项目提供 SQLite 演示数据库，方便下载项目后直接体验功能。
 
@@ -255,7 +330,7 @@ http://127.0.0.1:8000/admin/
 - 不要将 `.env` 文件或真实密钥提交到 GitHub。
 - 演示账户密码请在本地自行设置或通过项目提供的管理功能维护。
 
-## 七、项目目录结构
+## 九、项目目录结构
 
 ```text
 OnlineBookstore/
@@ -286,7 +361,7 @@ OnlineBookstore/
 └── README.md
 ```
 
-## 八、模拟数据生成
+## 十、模拟数据生成
 
 如需重新生成后台销售统计演示数据，可以执行：
 
@@ -296,13 +371,13 @@ python generate_demo_orders.py
 
 脚本包含防重复处理逻辑。运行前建议备份数据库。
 
-## 九、项目说明
+## 十一、项目说明
 
 本项目是一个本地运行的 Django 在线书店演示系统，目前使用 SQLite 数据库，适合用于学习、课程项目展示和 Django 功能实践。
 
 项目暂未进行生产环境部署，模拟支付不具备真实交易能力。
 
-## 十、后续改进方向
+## 十二、后续改进方向
 
 - 完善自动化测试
 - 优化库存并发控制
