@@ -1,0 +1,17 @@
+
+{% extends "admin/change_form.html" %}
+
+{% block submit_buttons_bottom %}
+    {{ block.super }}
+
+    {% if original and original.status == 'pending' and original.payment_status == 'paid' %}
+        <div class="submit-row">
+            <input
+                type="submit"
+                name="_ship_order"
+                value="确认发货"
+                style="background:#198754; font-weight:bold;"
+            >
+        </div>
+    {% endif %}
+{% endblock %}

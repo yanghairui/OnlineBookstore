@@ -1,0 +1,424 @@
+
+{% extends 'bookstore/base.html' %}
+
+{% block title %}订单详情 - 拾光书屋{% endblock %}
+
+{% block extra_css %}
+.order-detail-container {
+    max-width: 950px;
+    margin: 35px auto;
+    padding: 0 16px;
+}
+
+.order-detail-container h1 {
+    color: #684b37;
+    margin-bottom: 25px;
+}
+
+.order-panel {
+    background: white;
+    padding: 24px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(80, 55, 35, 0.06);
+}
+
+.order-panel h2 {
+    margin-top: 0;
+    font-size: 20px;
+    color: #684b37;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.info-item {
+    line-height: 1.8;
+    word-break: break-word;
+}
+
+.info-label {
+    color: #927d6b;
+}
+
+.order-status {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status-pending {
+    color: #b7791f;
+    background: #fff3cd;
+}
+
+.status-shipped {
+    color: #2874a6;
+    background: #eaf2f8;
+}
+
+.status-completed {
+    color: #287a45;
+    background: #e8f5e9;
+}
+
+.status-cancelled {
+    color: #777;
+    background: #eeeeee;
+}
+
+.payment-unpaid {
+    color: #b7791f;
+    background: #fff3cd;
+}
+
+.payment-paid {
+    color: #287a45;
+    background: #e8f5e9;
+}
+
+.payment-failed {
+    color: #b23b32;
+    background: #fdecea;
+}
+
+.order-table-wrapper {
+    overflow-x: auto;
+}
+
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.order-table th,
+.order-table td {
+    padding: 14px 8px;
+    text-align: left;
+    border-bottom: 1px solid #eee7df;
+}
+
+.order-table th {
+    color: #927d6b;
+}
+
+.order-table a {
+    color: #805333;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.order-table a:hover {
+    color: #bd7040;
+}
+
+.order-total {
+    text-align: right;
+    margin-top: 20px;
+    font-size: 23px;
+    font-weight: bold;
+    color: #bd6538;
+}
+
+.order-btn {
+    display: inline-block;
+    padding: 11px 23px;
+    background: #bd7448;
+    color: white;
+    text-decoration: none;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.order-btn:hover {
+    opacity: 0.9;
+}
+
+.btn-pay {
+    background: #43865a;
+}
+
+.btn-danger {
+    background: #c0392b;
+}
+
+.btn-confirm {
+    background: #287a45;
+}
+
+.order-logistics {
+    margin: 25px 0;
+    padding: 20px;
+    background: #fffaf3;
+    border: 1px solid #eadccc;
+    border-radius: 10px;
+    line-height: 1.8;
+}
+
+.order-logistics h3 {
+    color: #8b5e3c;
+    margin-top: 0;
+}
+
+.order-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+    .order-detail-container {
+        margin: 25px auto;
+        padding: 0 12px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .order-panel {
+        padding: 16px;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="order-detail-container">
+
+    <h1>订单详情</h1>
+
+    <div class="order-panel">
+        <h2>订单信息</h2>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <span class="info-label">订单编号：</span>
+                {{ order.order_no }}
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">下单时间：</span>
+                {{ order.created_at|date:"Y-m-d H:i:s" }}
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">订单状态：</span>
+                <span class="order-status status-{{ order.status }}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">更新时间：</span>
+                {{ order.updated_at|date:"Y-m-d H:i:s" }}
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">支付状态：</span>
+                <span class="order-status payment-{{ order.payment_status }}">
+                    {{ order.get_payment_status_display }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">支付时间：</span>
+                {% if order.paid_at %}
+                    {{ order.paid_at|date:"Y-m-d H:i:s" }}
+                {% else %}
+                    暂未支付
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% if order.payment_status != 'paid' and order.status != 'cancelled' %}
+        <div style="margin-top: 22px;">
+            <a href="{% url 'payment' order.id %}" class="order-btn btn-pay">
+                {% if order.payment_status == 'failed' %}
+                    重新支付
+                {% else %}
+                    立即支付
+                {% endif %}
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 物流信息 -->
+    <div class="order-logistics">
+        <h3>物流信息</h3>
+
+        {% if order.status == 'pending' %}
+            <p>您的订单正在准备中，暂未发货。</p>
+
+        {% elif order.status == 'shipped' or order.status == 'completed' %}
+
+            <p>
+                <strong>物流公司：</strong>
+                {{ order.shipping_company|default:"暂未填写" }}
+            </p>
+
+            <p>
+                <strong>物流单号：</strong>
+                {{ order.tracking_number|default:"暂未填写" }}
+            </p>
+
+            <p>
+                <strong>发货时间：</strong>
+                {% if order.shipped_at %}
+                    {{ order.shipped_at|date:"Y-m-d H:i:s" }}
+                {% else %}
+                    暂未填写
+                {% endif %}
+            </p>
+
+            {% if order.status == 'completed' %}
+            <p>
+                <strong>完成时间：</strong>
+                {% if order.completed_at %}
+                    {{ order.completed_at|date:"Y-m-d H:i:s" }}
+                {% else %}
+                    暂未填写
+                {% endif %}
+            </p>
+            {% endif %}
+
+        {% elif order.status == 'cancelled' %}
+            <p>该订单已取消，不再安排发货。</p>
+        {% endif %}
+    </div>
+
+    <div class="order-panel">
+        <h2>收货信息</h2>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <span class="info-label">收货人：</span>
+                {{ order.receiver_name }}
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">联系电话：</span>
+                {{ order.phone }}
+            </div>
+
+            <div class="info-item" style="grid-column: 1 / -1;">
+                <span class="info-label">收货地址：</span>
+                {{ order.address }}
+            </div>
+
+        </div>
+    </div>
+
+    <div class="order-panel">
+        <h2>商品明细</h2>
+
+        <div class="order-table-wrapper">
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>图书名称</th>
+                        <th>作者</th>
+                        <th>成交单价</th>
+                        <th>数量</th>
+                        <th>小计</th>
+                        <th>图书评价</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in order_items %}
+                    <tr>
+                        <td>
+                            {% if item.book_id %}
+                                <a href="{% url 'book_detail' item.book_id %}">
+                                    {{ item.book_title }}
+                                </a>
+                            {% else %}
+                                {{ item.book_title }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.book_author }}</td>
+                        <td>￥{{ item.unit_price|floatformat:2 }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>￥{{ item.subtotal|floatformat:2 }}</td>
+
+                        <td>
+                            {% if order.status == 'completed' and order.payment_status == 'paid' and item.book_id %}
+
+                                {% if item.review %}
+                                    <a href="{% url 'book_detail' item.book_id %}#review-{{ item.review.id }}"
+                                       style="color: #287a45;">
+                                        查看评价
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'book_detail' item.book_id %}?review_item_id={{ item.id }}#review-form-{{ item.id }}"
+                                       style="color: #bd7448;">
+                                        去评价
+                                    </a>
+                                {% endif %}
+
+                            {% else %}
+                                <span style="color: #aaa;">暂不可评价</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="order-total">
+            订单总金额：￥{{ order.total_amount|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="order-actions">
+
+        {% if order.status == 'shipped' and order.payment_status == 'paid' %}
+        <form method="post"
+              action="{% url 'confirm_receipt' order.id %}"
+              onsubmit="return confirm('请确认您已经收到商品。确认后订单将变为已完成，并可以评价图书。');">
+
+            {% csrf_token %}
+
+            <button type="submit" class="order-btn btn-confirm">
+                确认收货
+            </button>
+        </form>
+        {% endif %}
+
+        {% if order.status == 'pending' and order.payment_status != 'paid' %}
+        <form method="post"
+              action="{% url 'cancel_order' order.id %}"
+              onsubmit="return confirm('确定要取消这个订单吗？取消后商品库存将恢复。');">
+
+            {% csrf_token %}
+
+            <button type="submit" class="order-btn btn-danger">
+                取消订单
+            </button>
+        </form>
+        {% endif %}
+
+        <a href="{% url 'my_orders' %}" class="order-btn">
+            返回我的订单
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

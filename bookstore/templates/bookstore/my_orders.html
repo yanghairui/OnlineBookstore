@@ -1,0 +1,432 @@
+
+{% extends 'bookstore/base.html' %}
+
+{% block title %}我的订单 - 拾光书屋{% endblock %}
+
+{% block extra_css %}
+.orders-container {
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 0 16px;
+}
+
+.orders-container h1 {
+    color: #684b37;
+    margin-bottom: 25px;
+}
+
+.order-card {
+    background: white;
+    padding: 22px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(80, 55, 35, 0.06);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee7df;
+}
+
+.order-no {
+    font-weight: bold;
+    word-break: break-all;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status-pending {
+    color: #b7791f;
+    background: #fff3cd;
+}
+
+.status-shipped {
+    color: #2874a6;
+    background: #eaf2f8;
+}
+
+.status-completed {
+    color: #287a45;
+    background: #e8f5e9;
+}
+
+.status-cancelled {
+    color: #777;
+    background: #eeeeee;
+}
+
+.payment-unpaid {
+    color: #b7791f;
+    background: #fff3cd;
+}
+
+.payment-paid {
+    color: #287a45;
+    background: #e8f5e9;
+}
+
+.payment-failed {
+    color: #b23b32;
+    background: #fdecea;
+}
+
+.order-info {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    color: #806b5a;
+}
+
+.amount {
+    color: #bd6538;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.empty {
+    background: white;
+    padding: 50px 20px;
+    text-align: center;
+    border-radius: 12px;
+}
+
+.orders-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #bd7448;
+    color: white;
+    text-decoration: none;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.orders-btn:hover {
+    opacity: 0.9;
+}
+
+.btn-light {
+    background: #eee5d9;
+    color: #6b503b;
+}
+
+.btn-pay {
+    background: #43865a;
+}
+
+.btn-confirm {
+    background: #287a45;
+}
+
+.status-filter-btn {
+    padding: 9px 16px;
+}
+
+.status-filter-btn.active {
+    background: #8b5e3c;
+    color: white;
+}
+
+.status-filter-btn.inactive {
+    background: #eee5d9;
+    color: #6b503b;
+}
+
+.orders-search {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.orders-search input,
+.orders-search select {
+    padding: 12px 15px;
+    border: 1px solid #e5d9ca;
+    border-radius: 7px;
+    font-size: 14px;
+    color: #6b503b;
+}
+
+.orders-search input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.status-filters {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0 25px;
+    flex-wrap: wrap;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+    .orders-container {
+        margin: 25px auto;
+        padding: 0 12px;
+    }
+
+    .order-card {
+        padding: 16px;
+    }
+
+    .orders-search input {
+        min-width: 100%;
+    }
+}
+
+/* 页面提示 */
+.toast {
+    display: none;
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    background: #e8f5e9;
+    color: #287a45;
+    border: 1px solid #c8e6c9;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.toast.show {
+    display: block;
+}
+
+{% endblock %}
+
+{% block content %}
+<div class="orders-container">
+
+    <h1>我的订单</h1>
+
+
+
+    <form method="get" action="{% url 'my_orders' %}" class="orders-search">
+
+        <input
+            type="text"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="请输入订单编号搜索"
+        >
+
+        <select name="period">
+            <option value="all" {% if period == 'all' %}selected{% endif %}>
+                全部时间
+            </option>
+            <option value="7" {% if period == '7' %}selected{% endif %}>
+                最近7天
+            </option>
+            <option value="30" {% if period == '30' %}selected{% endif %}>
+                最近30天
+            </option>
+            <option value="90" {% if period == '90' %}selected{% endif %}>
+                最近90天
+            </option>
+        </select>
+
+        <input type="hidden" name="status" value="{{ status }}">
+
+        <button type="submit" class="orders-btn">筛选</button>
+
+        {% if search_query or period != 'all' %}
+        <a href="{% url 'my_orders' %}" class="orders-btn btn-light">
+            清除筛选
+        </a>
+        {% endif %}
+
+    </form>
+
+    <!-- 订单状态筛选 -->
+    <div class="status-filters">
+
+        <a href="?q={{ search_query|urlencode }}&period={{ period }}&status=all"
+           class="orders-btn status-filter-btn {% if status == 'all' %}active{% else %}inactive{% endif %}">
+            全部（{{ order_counts.all }}）
+        </a>
+
+        <a href="?q={{ search_query|urlencode }}&period={{ period }}&status=pending"
+           class="orders-btn status-filter-btn {% if status == 'pending' %}active{% else %}inactive{% endif %}">
+            待处理（{{ order_counts.pending }}）
+        </a>
+
+        <a href="?q={{ search_query|urlencode }}&period={{ period }}&status=shipped"
+           class="orders-btn status-filter-btn {% if status == 'shipped' %}active{% else %}inactive{% endif %}">
+            已发货（{{ order_counts.shipped }}）
+        </a>
+
+        <a href="?q={{ search_query|urlencode }}&period={{ period }}&status=completed"
+           class="orders-btn status-filter-btn {% if status == 'completed' %}active{% else %}inactive{% endif %}">
+            已完成（{{ order_counts.completed }}）
+        </a>
+
+        <a href="?q={{ search_query|urlencode }}&period={{ period }}&status=cancelled"
+           class="orders-btn status-filter-btn {% if status == 'cancelled' %}active{% else %}inactive{% endif %}">
+            已取消（{{ order_counts.cancelled }}）
+        </a>
+
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+        <div class="toast show" role="status" aria-live="polite">
+            <strong>✓ {{ message }}</strong>
+        </div>
+    {% endfor %}
+{% endif %}
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <div class="order-header">
+                <span class="order-no">
+                    订单编号：{{ order.order_no }}
+                </span>
+
+                <span class="status status-{{ order.status }}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+
+            <div style="margin-top: 14px;">
+                <strong>支付状态：</strong>
+
+                <span class="status payment-{{ order.payment_status }}">
+                    {{ order.get_payment_status_display }}
+                </span>
+
+                {% if order.paid_at %}
+                <span style="margin-left: 8px; color: #927d6b; font-size: 13px;">
+                    支付时间：{{ order.paid_at|date:"Y-m-d H:i" }}
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="order-info">
+
+                <span>
+                    下单时间：{{ order.created_at|date:"Y-m-d H:i" }}
+                </span>
+
+                <span>
+                    商品种类：{{ order.items.count }} 种
+                </span>
+
+                <span class="amount">
+                    ￥{{ order.total_amount|floatformat:2 }}
+                </span>
+
+                {% if order.payment_status != 'paid' and order.status != 'cancelled' %}
+                <a href="{% url 'payment' order.id %}" class="orders-btn btn-pay">
+                    {% if order.payment_status == 'failed' %}
+                        重新支付
+                    {% else %}
+                        立即支付
+                    {% endif %}
+                </a>
+                {% endif %}
+
+                {% if order.status == 'shipped' and order.payment_status == 'paid' %}
+                <form method="post" action="{% url 'confirm_receipt' order.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="orders-btn btn-confirm">
+                        确认收货
+                    </button>
+                </form>
+                {% endif %}
+
+                <a href="{% url 'order_detail' order.id %}" class="orders-btn">
+                    查看详情
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        {% if orders.paginator.num_pages > 1 %}
+        <div class="pagination">
+
+            {% if orders.has_previous %}
+            <a href="?q={{ search_query|urlencode }}&period={{ period }}&status={{ status }}&page=1"
+               class="orders-btn btn-light">首页</a>
+
+            <a href="?q={{ search_query|urlencode }}&period={{ period }}&status={{ status }}&page={{ orders.previous_page_number }}"
+               class="orders-btn btn-light">上一页</a>
+            {% endif %}
+
+            <span>
+                第 {{ orders.number }} / {{ orders.paginator.num_pages }} 页
+            </span>
+
+            {% if orders.has_next %}
+            <a href="?q={{ search_query|urlencode }}&period={{ period }}&status={{ status }}&page={{ orders.next_page_number }}"
+               class="orders-btn btn-light">下一页</a>
+
+            <a href="?q={{ search_query|urlencode }}&period={{ period }}&status={{ status }}&page={{ orders.paginator.num_pages }}"
+               class="orders-btn btn-light">末页</a>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>还没有订单</h3>
+            <p>去书店挑选喜欢的图书吧。</p>
+            <a href="{% url 'home' %}" class="orders-btn">去首页选购</a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const toast = document.getElementById('toast');
+
+    function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+
+        setTimeout(function () {
+            toast.classList.remove('show');
+        }, 2500);
+    }
+
+    document.querySelectorAll('.server-message').forEach(function (element) {
+        showToast(element.textContent.trim());
+    });
+});
+</script>
+
+{% endblock %}

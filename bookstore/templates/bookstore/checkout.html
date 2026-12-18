@@ -1,0 +1,221 @@
+
+{% extends 'bookstore/base.html' %}
+
+{% block title %}确认订单 - 拾光书屋{% endblock %}
+
+{% block extra_css %}
+.checkout-container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0 16px;
+}
+
+.checkout-container h1 {
+    margin-bottom: 25px;
+    color: #684b37;
+}
+
+.panel {
+    background: #fff;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(80, 55, 35, 0.06);
+}
+
+.panel h2 {
+    margin-top: 0;
+    font-size: 20px;
+    color: #684b37;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd2c5;
+    border-radius: 7px;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.form-group textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.checkout-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.checkout-table th,
+.checkout-table td {
+    padding: 13px 8px;
+    border-bottom: 1px solid #eee7df;
+    text-align: left;
+}
+
+.checkout-table th {
+    color: #8b705c;
+}
+
+.total {
+    text-align: right;
+    font-size: 22px;
+    font-weight: bold;
+    color: #bd6538;
+    margin-top: 20px;
+}
+
+.checkout-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.checkout-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 7px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.btn-back {
+    background: #eee7df;
+    color: #684b37;
+}
+
+.btn-submit {
+    background: #bd7448;
+    color: white;
+}
+
+.btn-submit:hover {
+    background: #a96139;
+}
+
+.checkout-messages {
+    padding: 12px;
+    margin-bottom: 15px;
+    background: #fff0e8;
+    border-radius: 7px;
+    color: #a34e2b;
+}
+
+@media (max-width: 600px) {
+    .panel {
+        padding: 16px;
+    }
+
+    .checkout-table th,
+    .checkout-table td {
+        font-size: 13px;
+        padding: 10px 4px;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="checkout-container">
+
+    <h1>确认订单</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="checkout-messages">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="panel">
+        <h2>收货信息</h2>
+
+        <form method="post" action="{% url 'place_order' %}">
+            {% csrf_token %}
+            <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+
+            <div class="form-group">
+                <label for="receiver_name">收货人</label>
+                <input
+                    type="text"
+                    id="receiver_name"
+                    name="receiver_name"
+                    value="{{ receiver_name }}"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="phone">联系电话</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    value="{{ phone }}"
+                    maxlength="20"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="address">收货地址</label>
+                <textarea id="address" name="address" required>{{ address }}</textarea>
+            </div>
+
+            <h2>商品清单</h2>
+
+            <table class="checkout-table">
+                <thead>
+                    <tr>
+                        <th>图书</th>
+                        <th>单价</th>
+                        <th>数量</th>
+                        <th>小计</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>{{ item.book.title }}</td>
+                        <td>￥{{ item.book.price }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>￥{{ item.subtotal }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="total">
+                订单总额：￥{{ total_price }}
+            </div>
+
+            <div class="checkout-actions">
+                <a href="{% url 'cart' %}" class="checkout-btn btn-back">
+                    返回购物车
+                </a>
+
+                <button type="submit" class="checkout-btn btn-submit">
+                    提交订单
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

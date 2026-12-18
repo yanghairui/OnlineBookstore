@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}拾光书屋 | 网上书店{% endblock %}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #faf7f0;
+            color: #49382c;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        /* 顶部导航 */
+        header {
+            width: 100%;
+            min-height: 76px;
+            padding: 12px 4%;
+            background: #fffdf8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            box-shadow: 0 2px 10px rgba(80, 55, 35, 0.06);
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            color: #754c32;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 22px;
+        }
+
+        nav > a {
+            color: #684b37;
+            text-decoration: none;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+
+        nav > a:hover,
+        .user-info a:hover {
+            color: #bd7448;
+        }
+
+        /* 用户信息区域 */
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            white-space: nowrap;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #bd7448;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .user-welcome {
+            color: #684b37;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* 退出登录 */
+        .logout-btn {
+            border: none;
+            background: transparent;
+            color: #9a6a4d;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 5px;
+            white-space: nowrap;
+        }
+
+        .logout-btn:hover {
+            color: #bd7448;
+        }
+
+        /* 消息未读数量 */
+        .notification-badge {
+            display: inline-block;
+            min-width: 18px;
+            padding: 2px 6px;
+            margin-left: 4px;
+            border-radius: 12px;
+            background: #c65d43;
+            color: white;
+            font-size: 11px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        /* 页面内容 */
+        main {
+            min-height: 70vh;
+        }
+
+        /* 页脚 */
+        footer {
+            margin-top: 50px;
+            padding: 25px 15px;
+            background: #fffdf8;
+            color: #9a8b7e;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        /* 平板和小屏幕 */
+        @media (max-width: 1100px) {
+            header {
+                flex-wrap: wrap;
+                gap: 14px;
+            }
+
+            nav {
+                justify-content: flex-start;
+                gap: 15px;
+            }
+        }
+
+        /* 手机端 */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 15px 5%;
+                gap: 15px;
+            }
+
+            nav {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 12px 16px;
+            }
+
+            nav > a {
+                font-size: 13px;
+            }
+
+            .user-nav {
+                flex-wrap: wrap;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+        }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a href="{% url 'home' %}" class="logo">
+            📚 拾光书屋
+        </a>
+
+        <nav>
+            <a href="{% url 'home' %}">首页</a>
+
+            <a href="{% url 'home' %}#books">图书推荐</a>
+
+            <a href="{% url 'cart' %}">
+                购物车 {{ cart_count|default:0 }}
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'profile' %}">个人中心</a>
+
+                <a href="{% url 'my_orders' %}">我的订单</a>
+
+                <a href="{% url 'my_reviews' %}">我的评价</a>
+
+                <a href="{% url 'notification_list' %}">
+                    消息中心
+                    {% if unread_notification_count %}
+                        <span class="notification-badge">
+                            {{ unread_notification_count }}
+                        </span>
+                    {% endif %}
+                </a>
+
+                <div class="user-nav">
+                    <div class="user-avatar">
+                        {{ user.username|first|upper }}
+                    </div>
+
+                    <span class="user-welcome">
+                        {{ user.username }}
+                    </span>
+
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn">
+                            退出
+                        </button>
+                    </form>
+                </div>
+
+            {% else %}
+
+                <a href="{% url 'login' %}">登录</a>
+
+                <a href="{% url 'register' %}">注册</a>
+
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>© {% now "Y" %} 拾光书屋 | 让阅读成为一种生活方式</p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

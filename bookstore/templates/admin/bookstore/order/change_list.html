@@ -1,0 +1,356 @@
+
+{% extends "admin/change_list.html" %}
+
+{% block result_list %}
+
+<!-- ==================== 销售分析 ==================== -->
+
+{% if sales_trend %}
+<div style="
+    background:#ffffff;
+    border:1px solid #eadccc;
+    border-radius:12px;
+    padding:22px;
+    margin:20px 0;
+">
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:12px;
+    ">
+        <h2 style="color:#5b4636;font-size:18px;margin:0;">
+            近{{ sales_period }}天销售趋势
+        </h2>
+
+        <div style="display:flex;gap:8px;">
+            <a href="{{ request.path }}?sales_period=7"
+               style="padding:7px 14px;border-radius:6px;text-decoration:none;
+               background:{% if sales_period == 7 %}#8b5e3c{% else %}#f3e8dc{% endif %};
+               color:{% if sales_period == 7 %}white{% else %}#5b4636{% endif %};">
+                7天
+            </a>
+
+            <a href="{{ request.path }}?sales_period=30"
+               style="padding:7px 14px;border-radius:6px;text-decoration:none;
+               background:{% if sales_period == 30 %}#8b5e3c{% else %}#f3e8dc{% endif %};
+               color:{% if sales_period == 30 %}white{% else %}#5b4636{% endif %};">
+                30天
+            </a>
+        </div>
+    </div>
+
+    <p style="color:#888;font-size:13px;margin-bottom:20px;">
+        按订单完成时间统计，金额单位：元
+    </p>
+
+    <div style="
+        display:flex;
+        align-items:flex-end;
+        justify-content:space-around;
+        gap:12px;
+        height:240px;
+        border-bottom:1px solid #ddd;
+        padding:10px 5px 0;
+    ">
+        {% for item in sales_trend %}
+        <div style="
+            flex:1;
+            height:100%;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:flex-end;
+            min-width:0;
+        ">
+            <div style="font-size:11px;color:#8b5e3c;margin-bottom:6px;white-space:nowrap;">
+                {{ item.amount|floatformat:2 }}
+            </div>
+
+            <div style="
+                width:65%;
+                max-width:48px;
+                height:{{ item.percent }}%;
+                min-height:{% if item.amount > 0 %}4px{% else %}0{% endif %};
+                background:linear-gradient(180deg,#d99b61,#a86d3d);
+                border-radius:6px 6px 0 0;
+            "></div>
+
+            <div style="font-size:12px;color:#777;margin-top:8px;white-space:nowrap;">
+                {{ item.date }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+
+<!-- 经营数据统计 -->
+{% if business_stats %}
+<div style="
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:15px;
+    margin:20px 0;
+">
+    <div style="background:#fff8ed;padding:20px;border-radius:10px;border:1px solid #ead9bd;">
+        <div style="color:#96734d;">今日销售额</div>
+        <div style="font-size:25px;font-weight:bold;color:#a86d3d;margin-top:10px;">
+            ¥{{ business_stats.today_sales|floatformat:2 }}
+        </div>
+    </div>
+
+    <div style="background:#edf7f0;padding:20px;border-radius:10px;border:1px solid #cee5d4;">
+        <div style="color:#54845b;">本月销售额</div>
+        <div style="font-size:25px;font-weight:bold;color:#347a42;margin-top:10px;">
+            ¥{{ business_stats.month_sales|floatformat:2 }}
+        </div>
+    </div>
+
+    <div style="background:#f0f4fc;padding:20px;border-radius:10px;border:1px solid #d2ddef;">
+        <div style="color:#607ba5;">平均订单金额</div>
+        <div style="font-size:25px;font-weight:bold;color:#456b9c;margin-top:10px;">
+            ¥{{ business_stats.average_order_amount|floatformat:2 }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+<!-- 图书销量排行榜 -->
+<div style="
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    margin:20px 0;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+">
+    <h3 style="margin:0 0 18px;color:#654321;font-size:18px;">
+        图书销量排行榜（TOP 10）
+    </h3>
+
+    {% if book_sales_ranking %}
+    <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;text-align:left;">
+            <thead>
+                <tr style="background:#faf5ed;color:#654321;">
+                    <th style="padding:12px;">排名</th>
+                    <th style="padding:12px;">图书名称</th>
+                    <th style="padding:12px;">累计销量</th>
+                    <th style="padding:12px;">累计销售额</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in book_sales_ranking %}
+                <tr style="border-bottom:1px solid #eee;">
+                    <td style="padding:12px;">
+                        {% if forloop.counter == 1 %}
+                            <span style="color:#d89b24;font-weight:bold;">第1名</span>
+                        {% elif forloop.counter == 2 %}
+                            <span style="color:#888;font-weight:bold;">第2名</span>
+                        {% elif forloop.counter == 3 %}
+                            <span style="color:#a66b42;font-weight:bold;">第3名</span>
+                        {% else %}
+                            第{{ forloop.counter }}名
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:12px;font-weight:500;">
+                        {{ item.book_title }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ item.total_quantity }} 本
+                    </td>
+
+                    <td style="padding:12px;color:#c47b35;">
+                        ¥{{ item.total_sales|floatformat:2 }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p style="color:#999;text-align:center;padding:20px;">
+            暂无已完成订单的图书销售数据
+        </p>
+    {% endif %}
+</div>
+
+
+<!-- ==================== 订单统计 ==================== -->
+
+{% if order_stats %}
+<div style="
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:15px;
+    margin:25px 0 15px;
+">
+
+    <!-- 订单总数 -->
+    <a href="{{ request.path }}"
+       style="
+           display:block;
+           text-decoration:none;
+           color:inherit;
+           background:#fff7e8;
+           padding:20px;
+           border-radius:10px;
+           border:1px solid #eadcc8;
+       ">
+        <div style="color:#8b7355;">订单总数</div>
+        <div style="font-size:26px;font-weight:bold;color:#5b4636;">
+            {{ order_stats.total_orders }}
+        </div>
+        <div style="font-size:12px;color:#8b7355;margin-top:5px;">
+            点击查看所有订单 →
+        </div>
+    </a>
+
+    <!-- 销售总金额 -->
+    <div style="background:#edf8ef;padding:20px;border-radius:10px;border:1px solid #cce5d0;">
+        <div style="color:#54845b;">销售总金额</div>
+        <div style="font-size:26px;font-weight:bold;color:#347a42;">
+            ¥{{ order_stats.total_sales|floatformat:2 }}
+        </div>
+    </div>
+
+    <!-- 待处理订单 -->
+    <a href="{{ request.path }}?status__exact=pending"
+       style="
+           display:block;
+           text-decoration:none;
+           color:inherit;
+           background:#fff4e5;
+           padding:20px;
+           border-radius:10px;
+           border:1px solid #f0dfc4;
+       ">
+        <div style="color:#a47738;">待处理订单</div>
+        <div style="font-size:26px;font-weight:bold;color:#b87925;">
+            {{ order_stats.pending_orders }}
+        </div>
+        <div style="font-size:12px;color:#a47738;margin-top:5px;">
+            点击查看待处理订单 →
+        </div>
+    </a>
+
+    <!-- 已发货订单 -->
+    <a href="{{ request.path }}?status__exact=shipped"
+       style="
+           display:block;
+           text-decoration:none;
+           color:inherit;
+           background:#edf5ff;
+           padding:20px;
+           border-radius:10px;
+           border:1px solid #cbdcf2;
+       ">
+        <div style="color:#557da8;">已发货订单</div>
+        <div style="font-size:26px;font-weight:bold;color:#356da8;">
+            {{ order_stats.shipped_orders }}
+        </div>
+        <div style="font-size:12px;color:#557da8;margin-top:5px;">
+            点击查看已发货订单 →
+        </div>
+    </a>
+
+    <!-- 已完成订单 -->
+    <a href="{{ request.path }}?status__exact=completed"
+       style="
+           display:block;
+           text-decoration:none;
+           color:inherit;
+           background:#f0f7ed;
+           padding:20px;
+           border-radius:10px;
+           border:1px solid #d5e6ce;
+       ">
+        <div style="color:#64865a;">已完成订单</div>
+        <div style="font-size:26px;font-weight:bold;color:#4c793d;">
+            {{ order_stats.completed_orders }}
+        </div>
+        <div style="font-size:12px;color:#64865a;margin-top:5px;">
+            点击查看已完成订单 →
+        </div>
+    </a>
+
+    <!-- 已取消订单 -->
+    <a href="{{ request.path }}?status__exact=cancelled"
+       style="
+           display:block;
+           text-decoration:none;
+           color:inherit;
+           background:#f9eeee;
+           padding:20px;
+           border-radius:10px;
+           border:1px solid #ead1d1;
+       ">
+        <div style="color:#a36b6b;">已取消订单</div>
+        <div style="font-size:26px;font-weight:bold;color:#a34d4d;">
+            {{ order_stats.cancelled_orders }}
+        </div>
+        <div style="font-size:12px;color:#a36b6b;margin-top:5px;">
+            点击查看已取消订单 →
+        </div>
+    </a>
+
+</div>
+{% endif %}
+
+
+<!-- ==================== 清理未付款订单 ==================== -->
+
+{% if request.GET.status__exact == 'pending' %}
+
+<div style="
+    background:#fffaf5;
+    border:1px solid #eadccc;
+    border-radius:10px;
+    padding:18px 20px;
+    margin:20px 0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+">
+    <div>
+        <div style="font-size:16px;font-weight:bold;color:#654321;">
+            未付款订单清理
+        </div>
+        <div style="font-size:13px;color:#888;margin-top:6px;">
+            一键取消所有待处理且未付款的订单，并自动恢复对应图书库存。
+        </div>
+    </div>
+
+    <form method="post" action="{{ clear_unpaid_url }}" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit"
+                class="button"
+                style="
+                    background:#a94b43;
+                    color:white;
+                    padding:10px 20px;
+                    border:0;
+                    border-radius:6px;
+                    cursor:pointer;
+                ">
+            一键清理所有未付款订单
+        </button>
+    </form>
+</div>
+
+{% endif %}
+
+
+<!-- ==================== 订单列表 ==================== -->
+
+{{ block.super }}
+
+{% endblock %}

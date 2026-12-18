@@ -1,0 +1,392 @@
+﻿
+{% extends 'bookstore/base.html' %}
+
+{% block title %}购物车 - 拾光书屋{% endblock %}
+
+{% block extra_css %}
+main {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    margin-bottom: 25px;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    background: white;
+    padding: 22px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+}
+
+.cart-item img {
+    width: 90px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.book-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.book-info h3 {
+    margin: 0 0 10px;
+}
+
+.muted {
+    color: #8b8178;
+    font-size: 14px;
+}
+
+.price {
+    color: #bd7040;
+    font-weight: bold;
+}
+
+.quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.quantity-control button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #ddcbb9;
+    background: #fffdf9;
+    color: #805333;
+    border-radius: 6px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.quantity-control button:disabled {
+    color: #bbb;
+    background: #f3f0eb;
+    cursor: not-allowed;
+}
+
+.quantity {
+    width: 55px;
+    height: 32px;
+    border: 1px solid #ddcbb9;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+    color: #3d3028;
+    outline: none;
+}
+
+.quantity:focus {
+    border-color: #bd7040;
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 45px;
+    transform: translateX(-50%) translateY(15px);
+    background: rgba(65, 52, 42, 0.94);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 1000;
+    white-space: nowrap;
+}
+
+.toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+.remove-form button {
+    border: 1px solid #d9b9a5;
+    background: white;
+    color: #a45d43;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.summary {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: right;
+    margin-top: 25px;
+}
+
+.total {
+    color: #bd7040;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.continue {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 12px 25px;
+    background: #9b6038;
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+}
+
+.empty {
+    background: white;
+    text-align: center;
+    padding: 65px 20px;
+    border-radius: 12px;
+    color: #8b8178;
+}
+
+@media (max-width: 650px) {
+    .cart-item {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .cart-item img {
+        width: 65px;
+        height: 90px;
+    }
+
+    .remove-form button {
+        padding: 6px 9px;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<main>
+    <h2>我的购物车</h2>
+
+    {% if cart_items %}
+        {% for item in cart_items %}
+            <div class="cart-item">
+                {% if item.book.cover %}
+                    <img src="{{ item.book.cover }}" alt="{{ item.book.title }}">
+                {% endif %}
+
+                <div class="book-info">
+                    <h3>{{ item.book.title }}</h3>
+                    <p class="muted">作者：{{ item.book.author }}</p>
+                    <p class="muted">单价：￥{{ item.book.price }}</p>
+
+                    <div class="quantity-control">
+
+                        <!-- 减少数量 -->
+                        <form action="{% url 'update_cart_quantity' item.book.id %}"
+                              method="post"
+                              class="decrease-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="decrease">
+
+                            <button type="submit"
+                                {% if item.quantity <= 1 %}data-minimum="true"{% endif %}
+                                aria-label="减少数量">−</button>
+                        </form>
+
+                        <!-- 手动修改数量 -->
+                        <form action="{% url 'update_cart_quantity' item.book.id %}"
+                              method="post"
+                              class="quantity-input-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="set">
+
+                            <input
+                                type="number"
+                                name="quantity"
+                                class="quantity"
+                                value="{{ item.quantity }}"
+                                data-max="{{ item.book.stock }}"
+                                step="1"
+                                required
+                                inputmode="numeric"
+                                onkeydown="if(['-','+','.','e','E'].includes(event.key)) event.preventDefault();"
+                                aria-label="修改购买数量">
+                        </form>
+
+                        <!-- 增加数量 -->
+                        <form action="{% url 'update_cart_quantity' item.book.id %}"
+                              method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="increase">
+
+                            <button type="submit"
+                                {% if item.quantity >= item.book.stock %}disabled{% endif %}
+                                aria-label="增加数量">+</button>
+                        </form>
+                    </div>
+
+                    <p class="price">
+                        小计：￥{{ item.subtotal|floatformat:2 }}
+                    </p>
+                </div>
+
+                <!-- 删除商品 -->
+                <form class="remove-form"
+                      action="{% url 'remove_from_cart' item.book.id %}"
+                      method="post">
+                    {% csrf_token %}
+                    <button type="submit">删除</button>
+                </form>
+            </div>
+        {% endfor %}
+
+        <div class="summary">
+            <p>商品总价</p>
+            <div class="total">￥{{ total_price|floatformat:2 }}</div>
+
+            <a class="continue" href="{% url 'home' %}">继续购物</a>
+            <a class="continue" href="{% url 'checkout' %}">去结算</a>
+        </div>
+
+    {% else %}
+        <div class="empty">
+            <h3>购物车还是空的</h3>
+            <p>去书店逛逛，挑几本喜欢的书吧。</p>
+            <a class="continue" href="{% url 'home' %}">去首页选购</a>
+        </div>
+    {% endif %}
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="server-messages" hidden>
+    {% for message in messages %}
+        <span class="server-message">{{ message }}</span>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const toast = document.getElementById("toast");
+    let toastTimer = null;
+
+    function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(() => {
+            toast.classList.remove("show");
+        }, 1000);
+    }
+
+    // 读取 Django 后端传递的提示信息
+    document.querySelectorAll(".server-message").forEach(element => {
+        showToast(element.textContent.trim());
+    });
+
+    // 数量为 1 时，减号不提交
+    document.querySelectorAll(".decrease-form").forEach(form => {
+        form.addEventListener("submit", function (event) {
+            const button = form.querySelector("button");
+
+            if (button.dataset.minimum === "true") {
+                event.preventDefault();
+                showToast("该宝贝不能再减少了哟");
+            }
+        });
+    });
+
+    // 数量修改时记录滚动位置
+    document.querySelectorAll(".quantity-control form").forEach(form => {
+        form.addEventListener("submit", function (event) {
+            if (event.defaultPrevented) return;
+
+            // 减号达到最小值时，不记录滚动位置
+            const button = event.submitter;
+
+            if (
+                form.classList.contains("decrease-form") &&
+                button &&
+                button.dataset.minimum === "true"
+            ) {
+                return;
+            }
+
+            sessionStorage.setItem(
+                "cartScrollPosition",
+                window.scrollY
+            );
+        });
+    });
+
+    // 页面重新加载后恢复滚动位置
+    const savedScrollPosition = sessionStorage.getItem("cartScrollPosition");
+
+    if (savedScrollPosition !== null) {
+        sessionStorage.removeItem("cartScrollPosition");
+
+        requestAnimationFrame(() => {
+            window.scrollTo(0, Number(savedScrollPosition));
+        });
+    }
+
+    // 手动输入数量校验
+    document.querySelectorAll(
+        ".quantity-input-form input[name='quantity']"
+    ).forEach(input => {
+
+        let isProcessing = false;
+
+        function handleQuantity() {
+            if (isProcessing) return;
+
+            const maxStock = Number(input.dataset.max);
+            const value = input.value.trim();
+
+            if (value === "") {
+                input.form.requestSubmit();
+                return;
+            }
+
+            const quantity = Number(value);
+
+            // 超过库存：自动调整为最大库存
+            if (quantity > maxStock) {
+                isProcessing = true;
+                input.value = maxStock;
+
+                showToast("该宝贝不能再购买更多哟");
+
+                setTimeout(() => {
+                    input.form.requestSubmit();
+                }, 1100);
+
+                return;
+            }
+
+            // 正常数量提交
+            input.form.requestSubmit();
+        }
+
+        input.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                handleQuantity();
+            }
+        });
+
+        input.addEventListener("blur", handleQuantity);
+    });
+</script>
+{% endblock %}

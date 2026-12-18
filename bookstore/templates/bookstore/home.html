@@ -1,0 +1,301 @@
+
+{% extends 'bookstore/base.html' %}
+
+{% block title %}拾光书屋 | 网上书店{% endblock %}
+
+{% block extra_css %}
+.hero {
+    margin: 45px auto;
+    width: 84%;
+    min-height: 300px;
+    padding: 60px;
+    border-radius: 18px;
+    background: #eee2d0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.hero h1 {
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    font-size: 16px;
+    color: #806b58;
+    line-height: 2;
+}
+
+.search {
+    margin-top: 25px;
+    display: flex;
+    max-width: 480px;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #d8c6b2;
+    border-radius: 6px 0 0 6px;
+    outline: none;
+}
+
+.search button {
+    padding: 13px 24px;
+    border: none;
+    background: #9b6745;
+    color: white;
+    border-radius: 0 6px 6px 0;
+    cursor: pointer;
+}
+
+.section {
+    width: 84%;
+    margin: 55px auto;
+}
+
+.section h2 {
+    font-size: 26px;
+    margin-bottom: 12px;
+}
+
+.section-desc {
+    color: #8b7968;
+    margin-bottom: 28px;
+}
+
+.book-grid {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, 210px), 1fr)
+    );
+    justify-content: start;
+    gap: 25px;
+}
+
+.book-card {
+    background: #fffdf8;
+    border-radius: 12px;
+    padding: 18px;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(80, 55, 35, .10);
+}
+
+.book-cover {
+    width: 100%;
+    height: 230px;
+    object-fit: contain;
+    background: #f3eee5;
+    border-radius: 6px;
+}
+
+.book-title {
+    font-size: 17px;
+    margin: 15px 0 8px;
+}
+
+.book-author {
+    font-size: 14px;
+    color: #887967;
+}
+
+.book-category {
+    font-size: 13px;
+    color: #a18a73;
+    margin-top: 8px;
+}
+
+.book-price {
+    color: #bd7041;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.empty {
+    color: #887967;
+    padding: 30px 0;
+}
+
+.book-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+/* 图书区域：左箭头 + 图书列表 + 右箭头 */
+.book-carousel {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    gap: 12px;
+    align-items: start;
+    width: 100%;
+}
+
+.book-grid {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* 两侧翻页箭头 */
+.side-arrow {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 230px;
+    margin-top: 18px;
+    color: #754c32;
+    font-family: Arial, sans-serif;
+    font-size: 64px;
+    font-weight: 300;
+    line-height: 1;
+    text-decoration: none;
+    transition: color .2s ease, transform .2s ease;
+}
+
+.side-arrow:hover {
+    color: #c47b45;
+    transform: scale(1.15);
+}
+
+.side-arrow.disabled {
+    color: #d8cfc3;
+    cursor: default;
+    pointer-events: none;
+}
+
+.left-arrow {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.right-arrow {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.page-indicator {
+    color: #754c32;
+    font-size: 15px;
+    text-align: center;
+    margin: 25px auto 15px;
+}
+
+@media (max-width: 900px) {
+    .book-carousel {
+        grid-template-columns: 28px minmax(0, 1fr) 28px;
+        gap: 5px;
+    }
+
+    .side-arrow {
+        font-size: 40px;
+        height: 230px;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero {
+        padding: 30px;
+    }
+
+    .hero h1 {
+        font-size: 27px;
+    }
+
+    .section {
+        width: 90%;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<main>
+    <section class="hero">
+        <h1>在文字中，遇见更好的自己</h1>
+        <p>一本好书，是一段旅程，也是一场与自己的对话。</p>
+        <p>在拾光书屋，发现值得珍藏的每一本书。</p>
+
+        <form class="search" action="{% url 'home' %}" method="get">
+            <input
+                type="text"
+                name="q"
+                placeholder="搜索书名、作者或关键词"
+                value="{{ keyword }}">
+            <button type="submit">搜索</button>
+        </form>
+    </section>
+
+    <section class="section" id="books">
+        <div id="book-results">
+            {% include 'bookstore/_book_results.html' %}
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('click', function (event) {
+    const arrow = event.target.closest('.side-arrow[data-page]');
+
+    if (!arrow) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const target = document.getElementById('book-results');
+    const url = arrow.href;
+
+    fetch(url, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('翻页请求失败');
+        }
+        return response.text();
+    })
+    .then(html => {
+        target.innerHTML = html;
+        history.pushState({}, '', url);
+    })
+    .catch(() => {
+        window.location.href = url;
+    });
+});
+
+window.addEventListener('popstate', function () {
+    const target = document.getElementById('book-results');
+
+    fetch(window.location.href, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('页面加载失败');
+        }
+        return response.text();
+    })
+    .then(html => {
+        target.innerHTML = html;
+    })
+    .catch(() => {
+        window.location.reload();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+
+{% extends 'bookstore/base.html' %}
+
+{% block title %}用户注册 - 拾光书屋{% endblock %}
+
+{% block extra_css %}
+.register-container {
+    max-width: 440px;
+    margin: 65px auto;
+    padding: 35px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(70, 50, 30, 0.06);
+}
+
+.register-container h2 {
+    text-align: center;
+    margin: 0 0 30px;
+    color: #3d3028;
+}
+
+.register-container label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: bold;
+    color: #3d3028;
+}
+
+.register-container input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddcbb9;
+    border-radius: 7px;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.register-container input:focus {
+    outline: none;
+    border-color: #bd7040;
+}
+
+.register-container button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #9b6038;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.register-container button:hover {
+    background: #805333;
+}
+
+.register-container .errorlist {
+    color: #c0392b;
+    font-size: 13px;
+    padding-left: 20px;
+}
+
+.register-container .helptext {
+    display: block;
+    margin-top: 6px;
+    color: #8b8178;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.register-container .login-link {
+    margin-top: 22px;
+    text-align: center;
+    color: #8b8178;
+    font-size: 14px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <h2>创建书屋账号</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {% if field.help_text %}
+                <span class="helptext">{{ field.help_text|safe }}</span>
+            {% endif %}
+
+            {{ field.errors }}
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+            {{ form.non_field_errors }}
+        {% endif %}
+
+        <button type="submit">立即注册</button>
+    </form>
+
+    <div class="login-link">
+        注册后即可使用账号登录
+    </div>
+</div>
+{% endblock %}

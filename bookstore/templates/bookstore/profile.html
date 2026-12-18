@@ -1,0 +1,320 @@
+
+{% extends 'bookstore/base.html' %}
+
+{% block title %}个人中心 - 拾光书屋{% endblock %}
+
+{% block extra_css %}
+.profile-container {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 28px;
+    padding: 25px 28px;
+    background: #fffdf8;
+    border: 1px solid #eee5d9;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(80, 55, 35, 0.04);
+}
+
+.profile-avatar {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #a96f43;
+    color: white;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.profile-header-info h1 {
+    margin: 0 0 7px;
+    color: #754c32;
+    font-size: 25px;
+}
+
+.profile-header-info p {
+    margin: 0;
+    color: #999;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.profile-card {
+    background: #fffdf8;
+    border: 1px solid #eee5d9;
+    border-radius: 14px;
+    padding: 30px 35px;
+    box-shadow: 0 5px 22px rgba(80, 55, 35, 0.05);
+}
+
+.profile-card-title {
+    margin-bottom: 8px;
+    color: #684b37;
+    font-size: 20px;
+}
+
+.profile-card-desc {
+    margin: 0 0 20px;
+    color: #999;
+    font-size: 13px;
+}
+
+.profile-item {
+    display: grid;
+    grid-template-columns: 125px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    padding: 20px 0;
+    border-bottom: 1px solid #eee8df;
+}
+
+.profile-label {
+    padding-top: 12px;
+    color: #806c5b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-value {
+    min-width: 0;
+    color: #49382c;
+    font-size: 14px;
+    word-break: break-word;
+}
+
+.profile-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e5d9ca;
+    border-radius: 8px;
+    background: #fff;
+    color: #49382c;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.profile-input:focus {
+    border-color: #a96f43;
+    box-shadow: 0 0 0 3px rgba(169, 111, 67, .1);
+}
+
+textarea.profile-input {
+    min-height: 105px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.readonly-value {
+    padding-top: 12px;
+    color: #8b8178;
+}
+
+.help-text {
+    margin: 7px 0 0;
+    color: #aaa;
+    font-size: 12px;
+}
+
+.error-message,
+.success-message {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.error-message {
+    background: #fff0ed;
+    color: #c0392b;
+}
+
+.success-message {
+    background: #edf7ed;
+    color: #347a3c;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 28px;
+}
+
+.profile-btn {
+    min-width: 130px;
+    padding: 12px 26px;
+    border: none;
+    border-radius: 8px;
+    background: #a96f43;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.profile-btn:hover {
+    background: #8b5935;
+}
+
+@media (max-width: 600px) {
+    .profile-container {
+        margin: 25px auto;
+        padding: 0 13px;
+    }
+
+    .profile-header {
+        padding: 20px;
+        gap: 14px;
+    }
+
+    .profile-avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 23px;
+    }
+
+    .profile-header-info h1 {
+        font-size: 21px;
+    }
+
+    .profile-card {
+        padding: 22px 18px;
+    }
+
+    .profile-item {
+        grid-template-columns: 1fr;
+        gap: 9px;
+        padding: 17px 0;
+    }
+
+    .profile-label {
+        padding-top: 0;
+    }
+
+    .profile-actions {
+        justify-content: stretch;
+    }
+
+    .profile-btn {
+        width: 100%;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {{ user.username|first|upper }}
+        </div>
+
+        <div class="profile-header-info">
+            <h1>个人中心</h1>
+            <p>欢迎回来，{{ user.username }}！管理你的账户资料和收货信息。</p>
+        </div>
+    </div>
+
+    <section class="profile-card">
+
+        <h2 class="profile-card-title">个人资料</h2>
+        <p class="profile-card-desc">
+            完善以下信息，让购物和收货更加方便。
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="success-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if error_message %}
+            <div class="error-message">
+                {{ error_message }}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'profile' %}">
+            {% csrf_token %}
+
+            <div class="profile-item">
+                <div class="profile-label">用户名</div>
+                <div class="profile-value readonly-value">
+                    {{ user.username }}
+                </div>
+            </div>
+
+            <div class="profile-item">
+                <label class="profile-label" for="email">电子邮箱</label>
+                <div class="profile-value">
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="profile-input"
+                        value="{{ email_value }}"
+                        maxlength="254"
+                        placeholder="请输入邮箱地址"
+                    >
+                </div>
+            </div>
+
+            <div class="profile-item">
+                <label class="profile-label" for="phone">手机号码</label>
+                <div class="profile-value">
+                    <input
+                        type="text"
+                        id="phone"
+                        name="phone"
+                        class="profile-input"
+                        value="{{ phone_value }}"
+                        maxlength="20"
+                        placeholder="请输入手机号码"
+                    >
+                    <p class="help-text">最多输入 20 个字符。</p>
+                </div>
+            </div>
+
+            <div class="profile-item">
+                <label class="profile-label" for="address">收货地址</label>
+                <div class="profile-value">
+                    <textarea
+                        id="address"
+                        name="address"
+                        class="profile-input"
+                        placeholder="请输入详细收货地址"
+                    >{{ address_value }}</textarea>
+                </div>
+            </div>
+
+            <div class="profile-item">
+                <div class="profile-label">注册时间</div>
+                <div class="profile-value readonly-value">
+                    {{ registered_at|date:"Y-m-d H:i" }}
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button type="submit" class="profile-btn">
+                    保存个人资料
+                </button>
+            </div>
+        </form>
+
+    </section>
+</div>
+{% endblock %}

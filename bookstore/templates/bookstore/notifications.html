@@ -1,0 +1,173 @@
+
+{% extends 'bookstore/base.html' %}
+
+{% block title %}消息中心 - 拾光书屋{% endblock %}
+
+{% block extra_css %}
+.notifications-container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0 16px;
+}
+
+.notifications-container h1 {
+    color: #684b37;
+    margin-bottom: 12px;
+}
+
+.notification-summary {
+    color: #806b5a;
+    margin-bottom: 24px;
+}
+
+.notification-card {
+    display: block;
+    padding: 22px;
+    margin-bottom: 16px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(80, 55, 35, 0.06);
+    text-decoration: none;
+    color: inherit;
+    border-left: 4px solid #d8c8b8;
+    transition: .2s;
+}
+
+.notification-card.unread {
+    border-left-color: #bd7448;
+    background: #fffdf9;
+}
+
+.notification-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 16px rgba(80, 55, 35, 0.1);
+}
+
+.notification-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: #684b37;
+}
+
+.unread-label {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: #fce8df;
+    color: #b65e39;
+    font-size: 12px;
+}
+
+.notification-content {
+    margin: 14px 0;
+    line-height: 1.8;
+    color: #66564a;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.notification-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #9a8b7e;
+    font-size: 13px;
+}
+
+.notifications-empty {
+    background: #fff;
+    padding: 55px 20px;
+    text-align: center;
+    border-radius: 12px;
+    color: #8b8178;
+    line-height: 2;
+}
+
+.notifications-back {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 10px 20px;
+    background: #bd7448;
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+}
+
+.notifications-back:hover {
+    background: #a45e38;
+}
+
+@media (max-width: 600px) {
+    .notifications-container {
+        margin-top: 22px;
+    }
+
+    .notification-card {
+        padding: 18px;
+    }
+
+    .notification-meta {
+        flex-direction: column;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<div class="notifications-container">
+
+    <h1>消息中心</h1>
+
+    <div class="notification-summary">
+        您有 {{ unread_count }} 条未读消息
+    </div>
+
+    {% if notifications %}
+        {% for notification in notifications %}
+            <a
+                class="notification-card {% if not notification.is_read %}unread{% endif %}"
+                href="{% url 'open_notification' notification.id %}"
+            >
+
+                <div class="notification-title">
+                    {{ notification.title }}
+
+                    {% if not notification.is_read %}
+                        <span class="unread-label">未读</span>
+                    {% endif %}
+                </div>
+
+                <div class="notification-content">
+                    {{ notification.content }}
+                </div>
+
+                <div class="notification-meta">
+                    <span>
+                        订单编号：{{ notification.order.order_no }}
+                    </span>
+
+                    <span>
+                        当前状态：{{ notification.order.get_status_display }}
+                    </span>
+
+                    <span>
+                        {{ notification.created_at|date:"Y-m-d H:i" }}
+                    </span>
+                </div>
+
+            </a>
+        {% endfor %}
+    {% else %}
+        <div class="notifications-empty">
+            <p>暂时没有消息</p>
+            <p>有新的订单动态时，我们会在这里通知您。</p>
+        </div>
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="notifications-back">
+        返回首页
+    </a>
+
+</div>
+{% endblock %}

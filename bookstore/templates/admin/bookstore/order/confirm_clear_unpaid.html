@@ -1,0 +1,49 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 30px auto; padding: 30px; background: #fff; border: 1px solid #ddd; border-radius: 8px;">
+
+    <h1>清理所有未付款订单</h1>
+
+    <p style="margin-top: 25px; font-size: 16px;">
+        当前符合清理条件的订单：
+        <strong style="color: #c0392b; font-size: 24px;">
+            {{ unpaid_order_count }}
+        </strong>
+        个
+    </p>
+
+    <p style="margin-top: 20px; line-height: 2;">
+        确认后，系统将执行以下操作：
+    </p>
+
+    <ul style="line-height: 2;">
+        <li>取消所有待处理且未付款的订单。</li>
+        <li>恢复这些订单对应的图书库存。</li>
+        <li>已付款、已发货、已完成和已取消的订单不受影响。</li>
+    </ul>
+
+    <p style="color: #c0392b; margin-top: 20px;">
+        注意：此操作不可直接撤销，请确认后再执行。
+    </p>
+
+    <form method="post" style="margin-top: 30px;">
+        {% csrf_token %}
+
+        <button type="submit"
+                class="button"
+                style="background: #ba2121; color: white; padding: 10px 22px; border: none; border-radius: 4px; cursor: pointer;"
+                {% if unpaid_order_count == 0 %}disabled{% endif %}>
+            确认清理
+        </button>
+
+        <a href="{% url 'admin:bookstore_order_changelist' %}"
+           class="button"
+           style="margin-left: 10px;">
+            返回订单列表
+        </a>
+    </form>
+
+</div>
+{% endblock %}

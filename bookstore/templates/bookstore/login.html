@@ -1,0 +1,195 @@
+
+{% extends 'bookstore/base.html' %}
+
+{% block title %}用户登录 - 拾光书屋{% endblock %}
+
+{% block extra_css %}
+.login-container {
+    min-height: 65vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    background: #fffdf9;
+    padding: 40px;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(80, 55, 35, 0.08);
+}
+
+.login-card h1 {
+    text-align: center;
+    font-size: 27px;
+    margin-bottom: 10px;
+    color: #4b3628;
+}
+
+.login-subtitle {
+    text-align: center;
+    color: #999;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.login-form-group {
+    margin-bottom: 22px;
+}
+
+.login-form-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.login-form-group input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #ded5c9;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+    background: #fff;
+    color: #4b3628;
+    font-family: inherit;
+}
+
+.login-form-group input:focus {
+    border-color: #bd8050;
+    box-shadow: 0 0 0 3px rgba(189, 128, 80, 0.12);
+}
+
+.login-container .errorlist {
+    list-style: none;
+    color: #c0392b;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.login-error-message {
+    color: #c0392b;
+    background: #fff0ed;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.login-form-group .helptext {
+    display: none;
+}
+
+.login-submit {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #a96f43;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+    font-family: inherit;
+}
+
+.login-submit:hover {
+    background: #8b5935;
+}
+
+.login-register-link {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 14px;
+    color: #888;
+}
+
+.login-register-link a {
+    color: #a96f43;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.login-back-link {
+    display: block;
+    text-align: center;
+    margin-top: 18px;
+    color: #888;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.login-back-link:hover,
+.login-register-link a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 28px 22px;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<main class="login-container">
+
+    <div class="login-card">
+
+        <h1>欢迎回来</h1>
+
+        <p class="login-subtitle">
+            登录拾光书屋，继续你的阅读之旅
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="login-error-message">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="login-form-group">
+                <label for="{{ form.username.id_for_label }}">
+                    用户名
+                </label>
+
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+
+            <div class="login-form-group">
+                <label for="{{ form.password.id_for_label }}">
+                    密码
+                </label>
+
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+
+            <button type="submit" class="login-submit">
+                登 录
+            </button>
+        </form>
+
+        <div class="login-register-link">
+            还没有账号？
+            <a href="{% url 'register' %}">立即注册</a>
+        </div>
+
+        <a href="{% url 'home' %}" class="login-back-link">
+            返回首页
+        </a>
+
+    </div>
+
+</main>
+{% endblock %}
